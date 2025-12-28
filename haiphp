@@ -1,0 +1,91 @@
+#!/usr/bin/env php
+<?php
+
+if (php_sapi_name() !== 'cli') {
+    exit;
+}
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+use App\Core\Env;
+use App\Core\App;
+use App\Core\Console\Console;
+use App\Core\Database\Migrator;
+
+// ... Env loading code ...
+
+$console = new Console();
+
+// Register Commands
+
+// migrate
+$console->register('migrate', function() {
+    echo "Running migrations..." . PHP_EOL;
+    try {
+        $migrator = new Migrator();
+        $migrator->run();
+    } catch (Throwable $e) {
+        $msg = "Migration Error: " . $e->getMessage() . PHP_EOL . $e->getTraceAsString() . PHP_EOL;
+        echo $msg;
+        file_put_contents('migration_error.log', $msg);
+    }
+});
+
+// make:module [name]
+$console->register('make:module', function($args) {
+    $name = ucfirst($args[0] ?? 'NewModule');
+    $path = __DIR__ . "/src/Modules/$name";
+    
+    if (is_dir($path)) {
+        echo "Module $name already exists." . PHP_EOL;
+        return;
+    }
+    
+    mkdir("$path/Controllers", 0777, true);
+    mkdir("$path/Models", 0777, true);
+    mkdir("$path/Views", 0777, true);
+    
+    echo "Module $name created successfully." . PHP_EOL;
+});
+
+// make:controller [name] [module]
+$console->register('make:controller', function($args) {
+    $name = $args[0] ?? 'NewController';
+    $module = ucfirst($args[1] ?? 'Home'); // Default module
+    
+    $path = __DIR__ . "/src/Modules/$module/Controllers/$name.php";
+    $content = "<?php\n\nnamespace App\Modules\\$module\Controllers;\n\nuse App\Core\Controller;\n\nclass $name extends Controller {\n    public function index() {\n        // \n    }\n}\n";
+    
+    file_put_contents($path, $content);
+    echo "Controller $name created in module $module." . PHP_EOL;
+});
+
+// make:model [name] [module]
+$console->register('make:model', function($args) {
+    $name = $args[0] ?? 'NewModel';
+    $module = ucfirst($args[1] ?? 'Home');
+    
+    $path = __DIR__ . "/src/Modules/$module/Models/$name.php";
+    // We haven't defined Module helper for models yet, but let's assume valid namespace
+    $content = "<?php\n\nnamespace App\Modules\\$module\Models;\n\nuse App\Core\Model;\n\nclass $name extends Model {\n    // \n}\n";
+    
+    file_put_contents($path, $content);
+    echo "Model $name created." . PHP_EOL;
+});
+
+// make:migration [name]
+$console->register('make:migration', function($args) {
+    $name = $args[0] ?? 'create_table';
+    $timestamp = date('Y_m_d_His');
+    $filename = "{$timestamp}_{$name}.php";
+    
+    $className = str_replace('_', '', ucwords($name, '_'));
+    
+    $content = "<?php\n\nuse App\Core\Database\Migration;\nuse App\Core\Database\Schema;\nuse App\Core\Database\Blueprint;\n\nclass $className extends Migration {\n    public function up() {\n        Schema::create('table_name', function (Blueprint \$table) {\n            \$table->id();\n            \$table->timestamps();\n        });\n    }\n\n    public function down() {\n        Schema::dropIfExists('table_name');\n    }\n}\n";
+    
+    file_put_contents(__DIR__ . "/database/migrations/$filename", $content);
+    echo "Migration created: $filename" . PHP_EOL;
+});
+
+
+$console->run($argv);

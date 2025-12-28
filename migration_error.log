@@ -1,0 +1,7 @@
+Migration Error: Call to a member function exec() on null
+#0 C:\Users\ASUS\Documents\PROYEK\WEB-DESAIN\src\Core\Database\Migrator.php(33): UpdateSchema->up()
+#1 C:\Users\ASUS\Documents\PROYEK\WEB-DESAIN\haiphp(26): App\Core\Database\Migrator->run()
+#2 [internal function]: {closure}(Array)
+#3 C:\Users\ASUS\Documents\PROYEK\WEB-DESAIN\src\Core\Console\Console.php(17): call_user_func(Object(Closure), Array)
+#4 C:\Users\ASUS\Documents\PROYEK\WEB-DESAIN\haiphp(91): App\Core\Console\Console->run(Array)
+#5 {main}

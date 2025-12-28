@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@source "../../src";
+
+@theme {
+  --font-sans: 'Outfit', sans-serif;
+  --font-brand: 'Montserrat', sans-serif;
+  --color-primary: #1d4ed8;
+}
+
+@layer utilities {
+    @font-face {
+        font-family: 'Montserrat';
+        src: url('../fonts/Montserrat-Bold.ttf') format('truetype');
+        font-weight: 700;
+        font-style: normal;
+    }
+    @font-face {
+        font-family: 'Montserrat';
+        src: url('../fonts/Montserrat-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+    }
+}
+
+/* Custom Classes */
+.glass {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+.header-bg {
+    background-color: var(--color-primary);
+    background-image: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+}
+.font-brand {
+    font-family: var(--font-brand);
+}

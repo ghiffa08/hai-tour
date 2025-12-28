@@ -1,0 +1,12 @@
+{
+    "name": "haiphp/framework",
+    "description": "HaiPHP - A lightweight native PHP Modular MVC Framework",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "require": {
+        "google/apiclient": "^2.18"
+    }
+}
